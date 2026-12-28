@@ -54,7 +54,8 @@ class Conditions:
             return True
         if self.page.waiting_for_server() or self.page.just_answered(self.NEW):
             return False
-        return answer.get("quiet", 0) >= self.CALM * 1000 or absent >= 1.0
+        calm = answer.get("quiet", 0) >= self.CALM * 1000 and answer.get("calm", True)
+        return calm or absent >= 1.0
 
     def _expect(self, step: dict, scope: dict) -> None:
         test = step["expect"]

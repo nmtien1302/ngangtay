@@ -338,8 +338,13 @@ class Page:
         began = time.monotonic()
         self.browser.pump(0)
         if not self.navigating():
-            try:  # One trip to the page and back: what it asked for before this is known once the answer is in.
-                self.call("Runtime.evaluate", _wait=2.0, expression="1")
+            # One trip to the page and back: what it asked for before this is known once the answer is in. The rest of
+            # AFTER_PRESS is counted by the page's own timers. On a busy computer they run late, all of them, but in order:
+            # a script that waits a shorter moment has run once this one has, whatever the clock here says.
+            left = max(0.0, min(self.AFTER_PRESS, longest) - (time.monotonic() - self.pressed))
+            moment = f"new Promise(r => setTimeout(() => setTimeout(r), {round(left * 1000)}))"
+            try:
+                self.call("Runtime.evaluate", _wait=2.0, expression=moment, awaitPromise=True)
             except BrowserError:
                 pass
         while True:

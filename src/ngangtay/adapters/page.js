@@ -579,7 +579,7 @@
   // too, and the caller takes "it left" as final only once the page has come to rest.
   function seek(t) {
     try { return { els: find(t, document, { all: true }) }; } catch (e) {
-      if (e.stale || (e.container && e.container.met && !e.container.count)) return { els: [], lost: { lost: true, quiet: Math.round(still()), absent: e.absent } };
+      if (e.stale || (e.container && e.container.met && !e.container.count)) return { els: [], lost: { lost: true, quiet: Math.round(still()), calm: calm(), absent: e.absent } };
       if (e.container) return { open: e.message };
       throw e;
     }
@@ -827,5 +827,15 @@
   if (document.documentElement) watch(); else document.addEventListener('DOMContentLoaded', watch);
   const own = () => performance.now() - changed;
   const still = () => { let t = own(); for (const f of document.querySelectorAll('iframe')) { const d = innerDoc(f), w = d && d.defaultView; if (w && w.__pc) t = Math.min(t, w.__pc.still()); } return t; };
-  window.__pc = { cursor, still, ageHere, element: byRef, fileBox, fileNames, keyPresses, about, tell, locate, focusAll, valueOf, choose, checked, test, read, paged, ticked, within, see, inspect, layer: () => { const l = topLayer(); return l ? layerInfo(l) : null; } };
+  // Has a timer of 120 ms (CALM), set after the last change here, run out? On a busy computer the timers of a page run late,
+  // but in order: a script that draws the rest a shorter moment after that change has then had its turn.
+  let timed = null, over = null;
+  const calm = () => {
+    const last = changed;
+    if (timed !== last) { timed = last; setTimeout(() => { over = last; }, 120); }
+    let all = over === last;
+    for (const f of document.querySelectorAll('iframe')) { const d = innerDoc(f), w = d && d.defaultView; if (w && w.__pc && !w.__pc.calm()) all = false; }
+    return all;
+  };
+  window.__pc = { cursor, still, calm, ageHere, element: byRef, fileBox, fileNames, keyPresses, about, tell, locate, focusAll, valueOf, choose, checked, test, read, paged, ticked, within, see, inspect, layer: () => { const l = topLayer(); return l ? layerInfo(l) : null; } };
 })();
