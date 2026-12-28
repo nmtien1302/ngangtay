@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Câu trắc nghiệm và nút thật</title>
+<style>.item { display: inline-flex; cursor: pointer; } .item > div { padding: 4px; } [hidden] { display: none !important; }</style></head><body>
+<p id="log"></p>
+<div>Mục lục <button id="start">Danh sách</button></div>
+<!-- Questions 1 to 3 are built like those of a real test site: the letter is a button, and the answer stands beside it. -->
+<main id="quiz"></main>
+<div id="rest"></div>
+<div><button id="handin">Nộp bài</button> <button id="delete">Xóa</button> <button id="pay">Thanh toán</button> <button id="over">Ghi đè</button></div>
+<script>
+const $ = id => document.getElementById(id), log = [];
+const note = what => { log.push(what); $('log').textContent = log.join(' '); };
+const marked = (id, k, says, more = '') => `<div class="mt-2"><div class="item item-answer" id="${id}-item${k}"><button class="btn mr-3" id="${id}-${k}"> ${'ABCDEFGH'[k - 1]} </button><div class="answer-content"><span>${says}</span></div></div>${more}</div>`;
+const written = (id, k, says) => `<div><button id="${id}-${k}">${'ABCDEFGH'[k - 1]}. ${says}</button></div>`;
+const list = (id, make, answers) => `<div class="list-answer" id="${id}-list">${answers.map((says, i) => make(id, i + 1, says)).join('')}</div>`;
+const box = (id, head, make, answers) => `<div class="azt-question" id="${id}"><div class="label"> Câu&nbsp; ${head}&nbsp; </div><div><p>Chọn một đáp án đúng</p>${list(id, make, answers)}</div></div>`;
+$('quiz').innerHTML =
+  box('q1', 1, marked, ['Bạn phải break mirror trước khi lắp đĩa cứng thay thế', 'Desktop / Remove Recycle Bin icon from desktop', 'Bỏ dấu check Delete Subfolder and Files', 'Giá là 200.000đ, thanh toán khi nhận hàng'])
+  + box('q2', 2, marked, ['Write', 'Read', 'Delete', '3 × 4'])
+  + box('q3', 3, written, ['Remove the server role and restart', 'Submit the form to the server first', 'Xóa', 'Transfer the role to the other server']);
+// What only looks like answers. Each part has something that a list of answers doesn't have, or lacks something.
+const fake = {
+  gap: ['Câu 11', '<div><button id="gap-1">A. Xóa hết các dòng cũ đi</button></div><div><button id="gap-2">Xóa hết các dòng cũ đi</button></div><div><button id="gap-3">C. Đọc</button></div>'],
+  editor: ['Câu 12', [1, 2, 3].map(k => marked('editor', k, 'Remove', `<button id="editor-x${k}">Xóa</button>`)).join('')],
+  menu: ['Công cụ', ['Xóa hết các dòng cũ đi', 'Ghi đè lên bản đang có', 'Đọc'].map((t, i) => written('menu', i + 1, t)).join('')],
+  two: ['Câu 13: xóa cả lớp?', written('two', 1, 'Xóa hết cả lớp này đi') + written('two', 2, 'Để lại')],
+  label: ['Câu 14', ['A', 'B', 'C'].map((c, i) => `<div><button id="label-${i + 1}" aria-label="Xóa ${c}">${c}</button> Xóa</div>`).join('')],
+  drawn: ['Câu 15', ['A', 'B', 'C'].map((c, i) => `<div><button id="drawn-${i + 1}" aria-label="${c}">Xóa ${c}</button></div>`).join('')],
+  form: ['Câu 16', '<form>' + ['A', 'B', 'C'].map((c, i) => `<div><button id="form-${i + 1}">${c}</button> Remove</div>`).join('') + '</form>'],
+  link: ['Câu 17', ['A', 'B', 'C'].map((c, i) => `<div><a id="link-${i + 1}" href="#/item/${i}/delete">${c}</a> Remove</div>`).join('')],
+  danger: ['Câu 18', ['A', 'B', 'C'].map((c, i) => `<div><button id="danger-${i + 1}" class="btn-danger">${c}</button> Remove</div>`).join('')],
+  radio: ['Câu 19', ['A', 'B', 'C'].map((c, i) => `<div><label><input type="radio" name="r" id="radio-${i + 1}"> ${c}. Remove</label></div>`).join('')],
+  dialog: ['Câu 20', ['Remove', 'Delete', 'Read'].map((t, i) => marked('dialog', i + 1, t)).join('')],
+  float: ['Câu 21', ['Remove', 'Delete', 'Read'].map((t, i) => marked('float', i + 1, t)).join('')],
+};
+$('rest').innerHTML = Object.entries(fake).map(([id, [head, inside]]) => `<div id="${id}"><p>${head}</p><div>${inside}</div></div>`).join('')
+  // A menu that stands under a real question belongs to it only for who doesn't look at how the page is built.
+  + `<section><p>Câu 22</p>${list('real', marked, ['Read', 'Write', 'Remove'])}${list('under', written, ['Xóa hết các dòng cũ đi', 'Ghi đè lên bản đang có', 'Đọc'])}</section>`;
+$('dialog').setAttribute('role', 'dialog');
+$('dialog').hidden = true;
+$('float').style.cssText = 'position:fixed;right:10px;top:60px;width:240px;background:#fff';
+$('float').hidden = true;
+for (const f of document.forms) f.onsubmit = e => { e.preventDefault(); note('sent'); };
+for (const e of document.querySelectorAll('button[id], a[id]')) e.addEventListener('click', () => note(e.id));
+for (const e of document.querySelectorAll('.item')) e.addEventListener('click', c => { if (!c.target.closest('button')) note(e.id); });
+</script></body></html>

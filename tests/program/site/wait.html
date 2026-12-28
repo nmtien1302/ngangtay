@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Trang thử chờ vùng chứa</title>
+<style>
+  body { font: 15px sans-serif; margin: 20px; }
+  .box { border: 1px solid #888; padding: 10px; margin: 8px 0; width: 420px; }
+  .modal { position: fixed; inset: 60px 200px auto 200px; background: #fff; border: 2px solid #333; padding: 14px; z-index: 5; }
+</style>
+<h1>Trang thử chờ vùng chứa</h1>
+<p>Trang này không phải Moodle. Nó chỉ vẽ một cái hộp (vùng chứa) sớm, muộn, hai lần hoặc không bao giờ, tùy tham số trên địa chỉ.</p>
+<button id="open">Open bank</button>
+<div id="stage"></div>
+<script>
+  // ?box=300     the box is drawn after 300 ms          ?box=never  it is never drawn       (no box=: it is there at once)
+  // ?twin=1      two boxes, for good                    ?twinfor=300  two boxes at first, one after 300 ms
+  // ?vanish=300  every box is taken away after 300 ms   ?spin=1  the box holds "Đang tải"   ?spinfor=600  ... which leaves after 600 ms
+  // ?paged=1     the list in the box shows "1-2 of 9"   ?rows=400  the bank dialog draws its rows 400 ms after it opens
+  const q = new URLSearchParams(location.search), stage = document.getElementById('stage'), log = [];
+  window.__dump = () => ({ log: log.slice(), boxes: document.querySelectorAll('.box').length, files: [...document.querySelectorAll('.up')].map(i => [...i.files].map(f => f.name)) });
+  const after = (ms, f) => setTimeout(f, +ms);
+  function box(id) {
+    const d = document.createElement('div');
+    d.className = 'box'; d.id = id;
+    d.innerHTML = '<h2>Hộp</h2><button class="go">Go</button> <input type="file" class="up" aria-label="Tệp">'
+      + (q.has('spin') || q.has('spinfor') ? ' <span class="spin">Đang tải</span>' : '')
+      + '<ul class="rows"><li data-id="r1"><input type="checkbox" aria-label="Chọn dòng 1"> <span class="name">Dòng 1</span></li><li data-id="r2"><input type="checkbox" aria-label="Chọn dòng 2"> <span class="name">Dòng 2</span></li></ul>'
+      + (q.has('paged') ? '<p class="range">1-2 of 9</p>' : '');
+    d.querySelector('.go').addEventListener('click', () => log.push('go ' + id));
+    stage.appendChild(d);
+    if (q.has('spinfor')) after(q.get('spinfor'), () => { const s = d.querySelector('.spin'); if (s) s.remove(); });
+    return d;
+  }
+  if (!q.has('box')) box('b1'); else if (q.get('box') !== 'never') after(q.get('box'), () => box('b1'));
+  if (q.has('twin')) box('b2');
+  if (q.has('twinfor')) { const t = box('b2'); after(q.get('twinfor'), () => t.remove()); }
+  if (q.has('vanish')) after(q.get('vanish'), () => document.querySelectorAll('.box').forEach(b => b.remove()));
+  // The box is drawn again: taken away after ?redraw= ms and put back ?gap= ms later, still holding "Đang tải".
+  // With ?ask=1 the page asks its server in between (the address in ?api=), as a list that reloads does.
+  if (q.has('redraw')) after(q.get('redraw'), () => {
+    document.querySelectorAll('.box').forEach(b => b.remove());
+    const back = () => box('b1');
+    if (q.has('api')) fetch(q.get('api')).then(back, back); else after(q.get('gap') || 60, back);
+  });
+  // A dialog whose rows come in a moment after it opens, as the question bank of the Moodle run did.
+  document.getElementById('open').addEventListener('click', () => {
+    const m = document.createElement('div');
+    m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Add from the question bank');
+    m.innerHTML = '<h2>Add from the question bank</h2><table><tbody></tbody></table>';
+    document.body.appendChild(m);
+    after(q.get('rows') || 0, () => {
+      m.querySelector('tbody').innerHTML = [1, 2, 3].map(n => `<tr data-id="q${n}"><td><input type="checkbox" aria-label="Select"></td><td class="name">Câu ${n}. Câu hỏi số ${n}</td></tr>`).join('');
+      m.querySelectorAll('input').forEach(i => i.addEventListener('change', () => log.push('tick ' + i.closest('tr').dataset.id)));
+    });
+  });
+</script>

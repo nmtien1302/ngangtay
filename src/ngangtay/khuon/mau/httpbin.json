@@ -1,0 +1,30 @@
+{
+ "dia_chi": "https://httpbin.org/forms/post",
+ "o": {
+  "Customer name": "fill",
+  "Telephone": "fill",
+  "E-mail address": "fill",
+  "Pizza Size": "radio",
+  "Bacon": "check",
+  "Extra Cheese": "check",
+  "Onion": "check",
+  "Mushroom": "check",
+  "Delivery instructions": "fill"
+ },
+ "goi": {
+  "ten khach": "Customer name",
+  "sdt": "Telephone",
+  "email": "E-mail address",
+  "co banh": "Pizza Size",
+  "loi nhan": "Delivery instructions"
+ },
+ "nut": {
+  "Submit order": [
+   {
+    "gia_tri": true
+   }
+  ]
+ },
+ "cau_bao": [],
+ "cho": 30
+}

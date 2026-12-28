@@ -1,0 +1,8 @@
+{
+ "dia_chi": "https://demoqa.com/text-box",
+ "o": {"Full Name": "fill", "name@example.com": "fill", "Current Address": "fill"},
+ "goi": {"Email": "name@example.com"},
+ "nut": {"Submit": [{"gia_tri": true}]},
+ "cau_bao": [],
+ "cho": 15
+}

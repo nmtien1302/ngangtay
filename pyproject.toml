@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ngangtay"
+version = "0.7.0"
+description = "Runs whole browser tasks as one checked program, replays saved form templates without any AI, and asks a person before every risky press. An MCP server and a command line tool."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = ["Development Status :: 3 - Alpha"]
+dependencies = ["comtypes>=1.4.8; sys_platform == 'win32'", "mcp>=2.4", "mss>=10.2", "numpy>=2", "opencv-python-headless>=4.10", "pillow>=11", "pynput>=1.8", "websockets>=15"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8", "build"]
+
+[project.scripts]
+ngangtay = "ngangtay.cli:main"
+khuon = "ngangtay.khuon.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/nmtien1302/ngangtay"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ngangtay"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests/program"]
+markers = [
+    "desktop: needs a real or virtual display and a browser",
+    "everything: the real gate, where the person is asked about every press",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+"src/ngangtay/khuon/*" = ["B", "C4", "SIM", "RET", "PT", "UP", "RUF", "E501", "E402"]
+"scripts/*" = ["E501"]
+"tests/program/*" = ["B", "C4", "PT", "RET", "RUF", "SIM", "UP", "E70"]

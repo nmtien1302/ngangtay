@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Trang thử quy tắc</title>
+<style>
+body { font: 14px sans-serif; margin: 16px; }
+#modal, #confirm { position: fixed; left: 10%; top: 6%; width: 80%; background: #fff; border: 1px solid #888; padding: 12px; box-shadow: 0 0 0 3000px rgba(0,0,0,.3); }
+#confirm { left: 30%; top: 30%; width: 40%; z-index: 5; }
+[hidden] { display: none !important; }
+td, li { padding: 2px 6px; }
+.list { max-height: 260px; overflow: auto; }
+</style></head><body>
+<!-- A small page for the list and permission rules. It is not Moodle; it only has the same kind of parts:
+     a container list, a shared bank to add from, a select-all box, a remove control with a confirm dialog, a publish button.
+     ?paged=1 ?state=visible ?attempts=2 ?perm=1 ?dead=1 ?dup=1 switch the cases. -->
+<h1>Đề: Kiểm tra chương 2</h1>
+<p>Trạng thái: <span id="state"></span> · <span id="attempts"></span></p>
+<h2>Câu hỏi trong đề</h2>
+<ul id="slots"></ul>
+<button id="open">Add from question bank</button>
+<button id="new">New question here</button>
+<button id="publish">Publish</button> <span id="pub"></span>
+<div id="modal" class="modal" role="dialog" aria-label="Question bank" hidden>
+  <label><input type="checkbox" id="qbheadercheckbox"> Select all</label>
+  <div class="list"><table><tbody id="bank"></tbody></table></div>
+  <nav id="pager" class="pagination" aria-label="Page" hidden><a href="#">1</a> <a href="#">2</a> <a href="#">Next</a></nav>
+  <button id="add">Add selected questions to the quiz</button> <button id="close">Close</button>
+</div>
+<div id="confirm" role="alertdialog" aria-label="Confirm" hidden><p id="msg"></p><button id="yes">Yes</button> <button id="no">Cancel</button></div>
+<script>
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const bank = [];
+for (let i = 1; i <= 10; i++) bank.push({ id: 'q' + i, name: `Cũ ${i}. Câu của đề trước` });
+for (let i = 1; i <= 8; i++) bank.push({ id: 'q' + (10 + i), name: `Câu ${i}. Câu của đề này` });
+if (q.get('dup')) bank.push({ id: 'q19', name: 'Câu 1. Câu của đề này' });
+let slots = [{ slot: 's1', q: 'q0a', name: 'Có sẵn A' }, { slot: 's2', q: 'q0b', name: 'Có sẵn B' }], seq = 2, presses = 0, pending = null;
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function draw() {
+  $('slots').innerHTML = slots.map(s => `<li class="slot" data-slot="${s.slot}" data-q="${s.q}"><span class="qname">${esc(s.name)}</span> <a href="#" class="del" role="button" aria-label="Delete">✕</a></li>`).join('');
+}
+$('bank').innerHTML = bank.map(b => `<tr data-id="${b.id}"><td><input type="checkbox" name="${b.id}"></td><td class="name">${esc(b.name)}</td></tr>`).join('');
+$('state').textContent = q.get('state') === 'visible' ? 'Visible to students' : 'Hidden from students';
+$('attempts').textContent = 'Attempts: ' + (q.get('attempts') || 0);
+$('pager').hidden = !q.get('paged');
+const boxes = () => [...document.querySelectorAll('#bank input')];
+$('open').onclick = () => { $('modal').hidden = false; };
+$('close').onclick = () => { $('modal').hidden = true; };
+$('qbheadercheckbox').onchange = e => boxes().forEach(b => { b.checked = e.target.checked; });
+$('add').onclick = () => {
+  for (const b of boxes()) if (b.checked) { const it = bank.find(x => x.id === b.name); slots.push({ slot: 's' + (++seq), q: it.id, name: it.name }); b.checked = false; }
+  $('qbheadercheckbox').checked = false; $('modal').hidden = true; draw();
+};
+$('new').onclick = () => { seq++; slots.push({ slot: 's' + seq, q: 'made' + seq, name: 'Câu tạo tại chỗ ' + seq }); draw(); };
+$('slots').onclick = e => {
+  if (!e.target.classList.contains('del')) return;
+  e.preventDefault();
+  pending = e.target.closest('li').dataset.slot;
+  $('msg').textContent = q.get('perm') ? 'Delete this question permanently? This cannot be undone.' : 'Remove this question from the quiz? It stays in the question bank.';
+  $('confirm').hidden = false;
+};
+$('yes').onclick = () => { slots = slots.filter(s => s.slot !== pending); $('confirm').hidden = true; draw(); };
+$('no').onclick = () => { $('confirm').hidden = true; };
+$('publish').onclick = () => { presses++; if (!q.get('dead')) $('pub').textContent = 'Published'; };
+window.__dump = () => ({ slots: slots.map(s => s.q), bank: bank.length, presses, checked: boxes().filter(b => b.checked).map(b => b.name), confirm: !$('confirm').hidden });
+draw();
+</script></body></html>

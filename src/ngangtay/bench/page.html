@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>NgangTay bench</title>
+<style>
+  * { box-sizing: border-box }
+  body { font: 16px system-ui, sans-serif; margin: 0; color: #1c2430; background: #f4f5f7 }
+  main { max-width: 860px; margin: 0 auto; padding: 24px }
+  #text { background: #fff; border-left: 4px solid #2f6f5e; padding: 12px 16px; margin: 0 0 20px }
+  button { font: inherit; padding: 8px 20px; border: 1px solid #2f6f5e; background: #2f6f5e; color: #fff; border-radius: 6px }
+  label { display: block; margin: 12px 0 4px }
+  input[type=text] { font: inherit; width: 420px; padding: 8px; border: 1px solid #98a2b3; border-radius: 6px; background: #fff }
+  .scroll { height: 340px; overflow-y: auto; background: #fff; border: 1px solid #cfd4dc; margin-bottom: 16px }
+  table { border-collapse: collapse; width: 100% }
+  td, th { padding: 8px 12px; border-bottom: 1px solid #e4e7ec; text-align: left }
+  .cols { display: flex; gap: 16px; margin-bottom: 16px }
+  .col { flex: 1; min-height: 300px; background: #e9ecf0; border-radius: 8px; padding: 12px }
+  .card, .file { background: #fff; border: 1px solid #cfd4dc; border-radius: 6px; padding: 10px; margin-top: 10px; user-select: none; touch-action: none }
+  .file { width: 420px }
+  .cover { position: fixed; inset: 0; background: #0008; display: grid; place-items: center }
+  .cover > div { background: #fff; padding: 24px 40px; border-radius: 8px }
+  .menu { position: fixed; background: #fff; border: 1px solid #98a2b3; border-radius: 6px; box-shadow: 0 4px 12px #0003 }
+  .menu div { padding: 10px 24px }
+  .menu div:hover { background: #e9ecf0 }
+</style>
+<main><button id="start" data-k="start">Bắt đầu</button><p id="text" hidden></p><div id="work"></div></main>
+<script>
+const base = location.pathname, work = document.getElementById('work')
+const post = (path, body) => fetch(base + path, { method: 'POST', body: JSON.stringify(body) })
+let began = 0, actions = 0, last = '', lastTime = 0, sent = false, popup = false
+
+// People and agents are counted the same way: one click, one drag, one run of typing or one
+// run of scrolling is one action.
+function count(kind) {
+  const now = performance.now()
+  if (!(kind === last && kind !== 'point' && (kind === 'type' || now - lastTime < 700))) actions++
+  last = kind; lastTime = now
+  if (popup && actions === 2) { popup = false; interrupt() }
+}
+let source = ''
+addEventListener('pointerdown', () => { source = 'point'; count('point') }, true)
+// Tools that skip the mouse or the keyboard are counted by what they cause.
+addEventListener('click', () => { if (!source) count('point'); source = '' }, true)
+addEventListener('input', e => { if (e.inputType) count('type') }, true)
+addEventListener('wheel', () => count('wheel'), { capture: true, passive: true })
+addEventListener('keydown', e => {
+  if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return
+  source = 'key'
+  count('type')
+  if (e.key === 'Tab' || e.key === 'Enter') last = ''
+}, true)
+
+// Hard mode: a window nobody asked for, in the middle of the work.
+function interrupt() {
+  const later = key(el('button', { textContent: 'Để sau' }), 'later')
+  const cover = el('div', { className: 'cover' }, el('div', {}, el('p', { textContent: 'Đã có bản cập nhật mới.' }), later))
+  later.onclick = () => cover.remove()
+  document.body.append(cover)
+}
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const key = (e, k) => { e.dataset.k = k; return e }
+
+function submit(state) {
+  if (sent) return
+  sent = true
+  post('submit', { state, actions, seconds: (performance.now() - began) / 1000 })
+  work.replaceChildren(el('h2', { textContent: 'Đã lưu' }))
+}
+const save = read => key(el('button', { textContent: 'Lưu', onclick: () => submit(read()) }), 'save')
+
+const views = {
+  form() {
+    const fields = [['name', 'Họ tên'], ['email', 'Email'], ['note', 'Ghi chú']].map(([k, label]) =>
+      [k, label, key(el('input', { type: 'text', autocomplete: 'off', spellcheck: false }), k)])
+    work.append(...fields.flatMap(([, label, input]) => [el('label', { textContent: label }), input]), el('p'),
+      save(() => Object.fromEntries(fields.map(([k, , input]) => [k, input.value]))))
+  },
+  invoice({ rows }) {
+    const boxes = rows.map(([code]) => key(el('input', { type: 'checkbox' }), code))
+    const table = el('table', {}, el('tr', {}, ...['Mã', 'Khách', 'Đã trả'].map(t => el('th', { textContent: t }))),
+      ...rows.map(([code, who], i) => el('tr', {}, el('td', { textContent: code }), el('td', { textContent: who }), el('td', {}, boxes[i]))))
+    work.append(key(el('div', { className: 'scroll' }, table), 'table'),
+      save(() => ({ paid: rows.filter((_, i) => boxes[i].checked).map(r => r[0]) })))
+  },
+  board({ cards }) {
+    const [todo, done] = ['Cần làm', 'Xong'].map(t => el('div', { className: 'col' }, el('b', { textContent: t })))
+    key(done, 'done')
+    for (const name of cards) {
+      const card = key(el('div', { className: 'card', textContent: name }), name)
+      card.onpointerdown = e => {
+        card.setPointerCapture(e.pointerId)
+        const [x, y] = [e.clientX, e.clientY]
+        card.onpointermove = m => { card.style.transform = `translate(${m.clientX - x}px, ${m.clientY - y}px)` }
+        card.onpointerup = u => {
+          card.onpointermove = card.onpointerup = null
+          card.style.transform = ''
+          for (const col of [todo, done]) {
+            const r = col.getBoundingClientRect()
+            if (u.clientX > r.left && u.clientX < r.right && u.clientY > r.top && u.clientY < r.bottom) col.append(card)
+          }
+        }
+      }
+      todo.append(card)
+    }
+    work.append(el('div', { className: 'cols' }, todo, done),
+      save(() => ({ done: [...done.querySelectorAll('.card')].map(c => c.textContent) })))
+  },
+  rename({ files }) {
+    const items = files.map(name => key(el('div', { className: 'file', textContent: name }), name))
+    let menu
+    const close = () => { menu?.remove(); menu = null }
+    addEventListener('click', close)
+    for (const item of items) item.oncontextmenu = e => {
+      e.preventDefault(); close()
+      const rename = key(el('div', { textContent: 'Đổi tên' }), 'rename')
+      rename.onclick = () => {
+        const input = key(el('input', { type: 'text', value: item.textContent }), 'newname')
+        const finish = () => { item.textContent = input.value }
+        input.onkeydown = k => { if (k.key === 'Enter') input.blur() }
+        input.onblur = finish
+        item.replaceChildren(input); input.focus(); input.select()
+      }
+      menu = el('div', { className: 'menu' }, el('div', { textContent: 'Mở' }), rename, el('div', { textContent: 'Xóa' }))
+      menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'
+      document.body.append(menu)
+    }
+    work.append(...items, el('p'), save(() => ({ files: items.map(i => i.textContent) })))
+  },
+}
+
+// The page tells the self-test where things are, and shows two marks so that the self-test can
+// find the page on the screen. Agents never get this.
+if (location.hash === '#selftest') {
+  const mark = (side, color) => {
+    const e = el('div', { style: `position: fixed; z-index: 9; top: 0; width: 16px; height: 16px; background: ${color}` })
+    e.style[side] = 0; document.body.append(e); return e
+  }
+  const marks = [mark('left', '#f0f'), mark('right', '#0ff')]
+  const timer = setInterval(() => {
+    const spots = {}
+    for (const e of document.querySelectorAll('[data-k]')) {
+      const r = e.getBoundingClientRect()
+      spots[e.dataset.k] = [r.left + r.width / 2, r.top + r.height / 2]
+    }
+    post('spots', { width: document.documentElement.clientWidth, spots }).catch(() => {
+      clearInterval(timer); marks.forEach(m => m.remove())
+    })
+  }, 100)
+}
+
+document.getElementById('start').onclick = async e => {
+  e.target.remove()
+  const task = await (await fetch(base + 'task')).json()
+  const text = document.getElementById('text')
+  text.textContent = task.text; text.hidden = false
+  began = performance.now(); actions = 0; last = ''
+  if (task.hard) { popup = true; await new Promise(r => setTimeout(r, 1500)) }
+  views[task.kind](task.page)
+}
+</script>
+</html>

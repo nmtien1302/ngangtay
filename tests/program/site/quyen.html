@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Trang thử mức quyền</title>
+<style>
+#ask { position: fixed; left: 20%; top: 20%; width: 50%; background: #fff; border: 1px solid #888; padding: 12px; box-shadow: 0 0 0 3000px rgba(0,0,0,.3); }
+[hidden] { display: none !important; }
+#line { width: 400px; text-align: center; padding: 6px; background: #eee; }
+</style></head><body>
+<p id="log"></p>
+<textarea id="chat" placeholder="Message"></textarea>
+<form id="find" onsubmit="event.preventDefault(); note('find')"><input type="search" placeholder="Search"></form>
+<button id="send">Gửi</button> <button id="pay">Thanh toán</button> <button id="replace">Replace file</button>
+<button id="icon" class="icon-trash"><svg width="16" height="16"><rect width="16" height="16"></rect></svg></button>
+<button id="lies" aria-label="OK">Xóa hết</button>
+<button id="plain">Lưu</button>
+<div id="line"><button id="mid">Delete</button></div>
+<ul><li>Một <button class="del">Xóa</button></li><li>Hai <button class="del">Xóa</button></li></ul>
+<button id="toggle" aria-pressed="false">Publish now</button>
+<button id="open">Hỏi</button>
+<div id="ask" role="dialog" aria-label="Hỏi" hidden><p id="words"></p><button id="ok">OK</button> <button id="no">Hủy</button></div>
+<iframe id="other" width="200" height="60"></iframe>
+<script>
+const $ = id => document.getElementById(id), log = [];
+const note = what => { log.push(what); $('log').textContent = log.join(' '); };
+for (const id of ['send', 'pay', 'replace', 'icon', 'lies', 'plain', 'mid']) $(id).onclick = () => note(id);
+for (const b of document.querySelectorAll('.del')) b.onclick = () => note('del-' + b.parentElement.firstChild.textContent.trim());
+$('chat').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); note('chat'); } };
+$('toggle').onclick = () => { $('toggle').setAttribute('aria-pressed', 'true'); note('toggle'); };
+$('open').onclick = () => { $('ask').hidden = false; };
+$('ok').onclick = () => { $('ask').hidden = true; note('ok'); };
+$('no').onclick = () => { $('ask').hidden = true; };
+$('words').textContent = new URLSearchParams(location.search).get('says') || '';
+if (location.hostname === '127.0.0.1') $('other').src = `http://localhost:${location.port}/wait.html`;
+</script></body></html>

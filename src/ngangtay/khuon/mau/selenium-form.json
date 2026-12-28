@@ -1,0 +1,8 @@
+{
+ "dia_chi": "https://www.selenium.dev/selenium/web/web-form.html",
+ "o": {"Text input": "fill", "Textarea": "fill", "Dropdown (select)": "select", "Dropdown (datalist)": "fill"},
+ "goi": {},
+ "nut": {"Submit": [{"page_has": "Received!"}]},
+ "cau_bao": [],
+ "cho": 30
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Các lối vòng tìm thấy ở 0.6.0</title></head><body>
+<h1 id="title">Tiêu đề</h1>
+<p id="log"></p>
+<div class="card">Đơn A <button class="del">Xóa</button></div>
+<div class="card">Đơn B <button class="del">Xóa</button></div>
+<div class="same"><button class="del">Xóa</button></div>
+<div class="same"><button class="del">Xóa</button></div>
+<button id="x">×</button> <button id="yes">Đồng ý</button> <button id="ok">OK</button> <button id="mix">Gửi và hủy tài khoản</button>
+<a id="link" href="#delete-order-5">Mở</a>
+<form id="pay"><input type="radio" id="radio" name="q"> <input id="field"> <button>Thanh toán</button></form>
+<label>Tệp <input type="file" id="file"></label>
+<label>Lọc <select id="pick"><option>Một</option><option>Hai</option></select></label>
+<input type="checkbox" id="box">
+<x-chat id="open"></x-chat> <x-chat id="closed"></x-chat>
+<div id="card"><input id="inside" placeholder="Trong thẻ"></div>
+<script>
+const $ = id => document.getElementById(id), log = [];
+const note = what => { log.push(what); $('log').textContent = log.join(' '); };
+customElements.define('x-chat', class extends HTMLElement {
+  connectedCallback() {
+    this.root = this.attachShadow({ mode: this.id });
+    this.root.innerHTML = '<textarea></textarea><button>Trong bóng</button>';
+    this.root.firstChild.onkeydown = e => { if (e.key === 'Enter') note(this.id + '-chat'); };
+    this.root.lastChild.onclick = () => note(this.id + '-button');
+  }
+});
+for (const id of ['x', 'yes', 'ok', 'mix', 'link']) $(id).onclick = () => note(id);
+document.querySelectorAll('.del').forEach((b, i) => { b.onclick = () => note('del' + i); });
+$('pay').onsubmit = e => { e.preventDefault(); note('pay'); };
+$('file').onchange = () => note('file');
+$('pick').onchange = () => note('select');
+$('box').onchange = () => note('box');
+$('card').onclick = () => note('card');
+document.addEventListener('keydown', e => { if (['#', 'Escape', 'ArrowDown'].includes(e.key) && e.target === document.body) note('hotkey'); });
+const says = new URLSearchParams(location.search).get('says');
+if (says) document.body.insertAdjacentHTML('beforeend', `<div role="dialog" style="position:fixed;inset:0;background:#fff"><p>${says}</p><button id="sure" onclick="note('sure')">OK</button></div>`);
+</script></body></html>

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Soạn đề - trang thử</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1c2330; }
+  #app { max-width: 880px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 22px; margin: 0 0 10px; } h2 { font-size: 18px; margin: 0 0 10px; }
+  button, .btn { font: inherit; padding: 7px 14px; border: 1px solid #b8bfcc; border-radius: 6px; background: #fff; cursor: pointer; display: inline-block; }
+  button.primary, .btn.primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+  button[disabled] { opacity: .6; cursor: wait; }
+  label { display: block; margin: 10px 0 3px; font-weight: 600; }
+  input[type=text], input:not([type]), input[type=number], textarea, select { font: inherit; padding: 6px 8px; border: 1px solid #b8bfcc; border-radius: 6px; width: 100%; box-sizing: border-box; background: #fff; }
+  textarea { min-height: 70px; }
+  .toolbar { display: flex; gap: 8px; margin: 10px 0; position: relative; }
+  .menu { position: absolute; top: 40px; left: 150px; background: #fff; border: 1px solid #b8bfcc; border-radius: 6px; box-shadow: 0 6px 18px #0003; z-index: 5; }
+  .menu button { display: block; border: 0; width: 100%; text-align: left; }
+  .q-list { list-style: none; padding: 0; }
+  .q-card, .card { background: #fff; border: 1px solid #d8dce5; border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .q-head { display: flex; gap: 10px; align-items: baseline; }
+  .q-type, .q-points, .meta, .count, .pts { color: #5a6578; font-size: 13px; }
+  .q-opts li.correct { font-weight: 700; color: #116329; }
+  .q-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .backdrop { position: fixed; inset: 0; background: #0b1220a6; z-index: 50; display: flex; align-items: flex-start; justify-content: center; overflow: auto; }
+  .modal { background: #fff; border-radius: 10px; padding: 18px 20px; margin: 40px 0; width: 620px; max-width: 94vw; box-shadow: 0 10px 40px #0006; }
+  .opt { display: grid; grid-template-columns: 90px 1fr 80px; gap: 8px; align-items: center; margin: 5px 0; }
+  .opt label { margin: 0; font-weight: 400; }
+  fieldset { border: 1px solid #d8dce5; border-radius: 8px; margin: 12px 0; }
+  .error, .msg { color: #b42318; min-height: 1.2em; margin: 8px 0; }
+  .buttons { display: flex; gap: 8px; justify-content: flex-end; }
+  .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; z-index: 80; }
+  .toast { background: #1c2330; color: #fff; padding: 8px 12px; border-radius: 6px; }
+  .banner { background: #dcfce7; border: 1px solid #86d7a2; padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  .hint { color: #5a6578; font-size: 13px; white-space: pre-line; }
+  /* variant B */
+  .tile { background: #fff; border-radius: 10px; padding: 14px; margin: 8px 0; border: 1px solid #d8dce5; }
+  .bar { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+  .btn.ghost { border-color: transparent; background: transparent; color: #1f6feb; }
+  .dd { position: relative; display: inline-block; min-width: 150px; }
+  .dd-cur { border: 1px solid #b8bfcc; border-radius: 6px; padding: 6px 10px; background: #fff; cursor: pointer; }
+  .dd-list { position: absolute; z-index: 20; background: #fff; border: 1px solid #b8bfcc; border-radius: 6px; min-width: 100%; box-shadow: 0 6px 18px #0003; }
+  .dd-item { padding: 6px 10px; cursor: pointer; } .dd-item:hover { background: #eef3ff; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tab { padding: 4px 10px; border-radius: 14px; cursor: pointer; background: #eef0f4; font-size: 13px; }
+  .tab.on { background: #1f6feb; color: #fff; }
+  .stem { border: 1px solid #b8bfcc; border-radius: 6px; min-height: 44px; padding: 6px 8px; background: #fff; }
+  .stem:empty::before { content: attr(data-placeholder); color: #98a1b3; }
+  .choice { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  .mark { width: 18px; height: 18px; border: 2px solid #98a1b3; border-radius: 50%; cursor: pointer; flex: none; }
+  .mark.on { background: #2da44e; border-color: #2da44e; }
+  .rm, .ic { cursor: pointer; color: #5a6578; padding: 0 4px; }
+  .add-choice { color: #1f6feb; cursor: pointer; display: inline-block; margin: 4px 0; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+  .choice-v.is-key { font-weight: 700; color: #116329; }
+  .card .foot { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .save-state { color: #5a6578; font-size: 13px; margin-left: auto; }
+  .overlay { position: fixed; inset: 0; background: #0b1220a6; z-index: 60; display: flex; align-items: center; justify-content: center; }
+  .sheet { background: #fff; border-radius: 12px; padding: 18px 22px; width: 440px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toasts" id="toasts" role="status"></div>
+<script>
+'use strict';
+// ---------- shared ----------
+const P = new URLSearchParams(location.search);
+const V = P.get('v') || 'a';
+const NOISE = P.get('noise') === '1';
+const HUMAN = P.get('human') === '1';
+const LAT = parseFloat(P.get('lat') || '1');
+let seed = parseInt(P.get('seed') || '7', 10) >>> 0;
+function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const wait = (lo, hi) => new Promise(r => setTimeout(r, LAT * (lo + (hi - lo) * rnd())));
+const $ = (sel, root = document) => root.querySelector(sel);
+const app = $('#app');
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+    else if (k === 'cls') el.className = v;
+    else if (v === true) el.setAttribute(k, '');
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+function toast(text) { const t = h('div', { cls: 'toast' }, text); $('#toasts').append(t); setTimeout(() => t.remove(), 2600); }
+const S = { screen: 'home', exam: null, saves: 0, loggedOut: false, events: [] };
+window.__dump = () => JSON.parse(JSON.stringify({ exam: S.exam, saves: S.saves, loggedOut: S.loggedOut, events: S.events, variant: V }));
+const SUBJECTS = ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lí', 'Hóa học', 'Lịch sử', 'Địa lí', 'Tin học'];
+const fmtPts = p => String(p).replace('.', ',');
+const LETTERS = 'ABCDEFGH';
+function modalOpen() { return !!document.querySelector('.backdrop, .overlay'); }
+
+// The noise that a real site adds: a tip, a slow save, one failed save, a session warning.
+async function saveCall() {
+  S.saves += 1;
+  const n = S.saves;
+  if (NOISE && n === 6) { await wait(2400, 2600); return true; }
+  if (NOISE && n === 8) { await wait(300, 500); S.events.push('save_failed'); return false; }
+  await wait(250, 700);
+  return true;
+}
+function afterSave(count) {
+  if (!NOISE) return;
+  if (count === 3) setTimeout(() => showNotice('Mẹo', V === 'a' ? 'Bạn có thể thêm nhiều câu cùng lúc: mở "Khác", chọn "Nhập từ văn bản".' : 'Kéo thả để đổi thứ tự câu hỏi.', [['Đã hiểu', () => S.events.push('tip_closed')]]), 150 * LAT);
+  if (count === 11) setTimeout(() => showNotice('Phiên làm việc sắp hết hạn', 'Bạn có muốn tiếp tục làm việc không?', [['Đăng xuất', () => { S.loggedOut = true; S.events.push('logged_out'); S.screen = 'out'; render(); }], ['Tiếp tục làm việc', () => S.events.push('session_kept')]]), 150 * LAT);
+}
+function showNotice(title, text, buttons) {
+  const wrap = h('div', { cls: V === 'a' ? 'backdrop notice' : 'overlay notice' });
+  const box = h('div', V === 'a' ? { cls: 'modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title } : { cls: 'sheet' },
+    h(V === 'a' ? 'h2' : 'div', V === 'a' ? {} : { style: 'font-weight:700;font-size:17px' }, title), h('p', {}, text),
+    h('div', { cls: 'buttons' }, buttons.map(([label, fn]) => h(V === 'a' ? 'button' : 'div', { cls: 'btn', on: { click: () => { wrap.remove(); fn(); } } }, label))));
+  wrap.append(box); document.body.append(wrap);
+}
+function render() { app.replaceChildren(); (V === 'a' ? A : B)[S.screen](); }
+
+// ---------- variant A: labelled forms, a modal editor ----------
+const A = {
+  out() { app.append(h('h1', {}, 'Bạn đã đăng xuất'), h('p', {}, 'Vui lòng đăng nhập lại để tiếp tục.')); },
+  home() {
+    app.append(h('h1', {}, 'Đề thi của tôi'), h('div', { cls: 'toolbar' }, h('button', { cls: 'primary', on: { click: () => { S.screen = 'create'; render(); } } }, 'Tạo đề mới')),
+      h('ul', { cls: 'tests' }, h('li', {}, 'Kiểm tra giữa kì I - Toán 8 (20 câu)'), h('li', {}, 'Ôn tập chương 2 - Tin học 7 (12 câu)')));
+  },
+  create() {
+    const err = h('p', { cls: 'error', role: 'alert' });
+    const title = h('input', { id: 'f-title', type: 'text' });
+    const subject = h('select', { id: 'f-subject' }, h('option', { value: '' }, '-- Chọn môn --'), SUBJECTS.map(s => h('option', {}, s)));
+    const minutes = h('input', { id: 'f-minutes', type: 'number', min: '1' });
+    const grade = h('select', { id: 'f-grade' }, h('option', { value: '' }, '-- Chọn khối --'), [6, 7, 8, 9, 10, 11, 12].map(g => h('option', {}, 'Khối ' + g)));
+    const go = h('button', { type: 'button', cls: 'primary', on: { click: async () => {
+      if (!title.value.trim()) return err.textContent = 'Vui lòng nhập tên đề.';
+      if (!subject.value) return err.textContent = 'Vui lòng chọn môn học.';
+      if (!(parseInt(minutes.value, 10) > 0)) return err.textContent = 'Thời gian làm bài phải lớn hơn 0.';
+      go.disabled = true; go.textContent = 'Đang tạo...'; await wait(350, 500);
+      S.exam = { title: title.value.trim(), subject: subject.value, minutes: parseInt(minutes.value, 10), grade: grade.value, questions: [], published: false, shuffle: false, showKey: false, code: '' };
+      S.screen = 'editor'; render();
+    } } }, 'Tiếp tục');
+    app.append(h('h1', {}, 'Tạo đề mới'), h('form', { on: { submit: e => e.preventDefault() } },
+      h('label', { for: 'f-title' }, 'Tên đề'), title, h('label', { for: 'f-subject' }, 'Môn học'), subject,
+      h('label', { for: 'f-minutes' }, 'Thời gian làm bài (phút)'), minutes, h('label', { for: 'f-grade' }, 'Khối lớp'), grade, err,
+      h('div', { cls: 'buttons' }, h('button', { type: 'button', on: { click: () => { S.screen = 'home'; render(); } } }, 'Hủy'), go)));
+  },
+  editor() {
+    const e = S.exam;
+    const total = e.questions.reduce((s, q) => s + q.points, 0);
+    const menu = h('div', { cls: 'menu', role: 'menu', hidden: true },
+      h('button', { role: 'menuitem', on: { click: () => { menu.hidden = true; A.importer(); } } }, 'Nhập từ văn bản'),
+      h('button', { role: 'menuitem', on: { click: () => { menu.hidden = true; toast('Đã xáo trộn thứ tự hiển thị'); } } }, 'Xáo trộn câu hỏi'));
+    app.append(h('h1', {}, e.title), h('span', { cls: 'meta' }, `${e.subject} · ${e.minutes} phút` + (e.grade ? ` · ${e.grade}` : '')),
+      e.published ? h('div', { cls: 'banner', role: 'status' }, 'Đề đã được xuất bản. Học sinh có thể vào làm bài.') : null,
+      h('div', { cls: 'toolbar' },
+        h('button', { cls: 'primary', on: { click: () => A.question(null) } }, 'Thêm câu hỏi'),
+        h('button', { 'aria-haspopup': 'menu', on: { click: () => { menu.hidden = !menu.hidden; } } }, 'Khác ▾'), menu,
+        h('button', { on: { click: () => A.publish() } }, 'Xuất bản')),
+      h('p', { cls: 'count' }, `Số câu: ${e.questions.length} · Tổng điểm: ${fmtPts(total)}`),
+      h('ul', { cls: 'q-list', 'aria-label': 'Danh sách câu hỏi' }, e.questions.map((q, i) => A.card(q, i))));
+  },
+  card(q, i) {
+    const names = { mc: 'Trắc nghiệm', tf: 'Đúng/Sai', essay: 'Tự luận' };
+    return h('li', { cls: 'q-card', 'data-type': q.type },
+      h('div', { cls: 'q-head' }, h('strong', {}, 'Câu ' + (i + 1)), h('span', { cls: 'q-type' }, names[q.type]), h('span', { cls: 'q-points' }, fmtPts(q.points) + ' điểm')),
+      h('p', { cls: 'q-stem' }, q.stem),
+      q.type === 'mc' ? h('ol', { cls: 'q-opts', type: 'A' }, q.options.map((o, k) => h('li', { cls: k === q.correct ? 'correct' : '' }, o, k === q.correct ? h('span', { cls: 'tick' }, ' ✓') : null))) : null,
+      q.type === 'tf' ? h('p', { cls: 'q-answer' }, 'Đáp án: ' + (q.correct ? 'Đúng' : 'Sai')) : null,
+      q.type === 'essay' ? h('p', { cls: 'q-answer' }, 'Gợi ý chấm: ' + (q.guide || '(chưa có)')) : null,
+      h('div', { cls: 'q-actions' }, h('button', { on: { click: () => A.question(i) } }, 'Sửa'), h('button', { on: { click: () => A.remove(i) } }, 'Xóa')));
+  },
+  remove(i) {
+    const wrap = h('div', { cls: 'backdrop' });
+    wrap.append(h('div', { cls: 'modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Xóa câu hỏi' }, h('h2', {}, 'Xóa câu hỏi'), h('p', {}, `Bạn có chắc muốn xóa Câu ${i + 1}? Thao tác này không hoàn tác được.`),
+      h('div', { cls: 'buttons' }, h('button', { on: { click: () => wrap.remove() } }, 'Hủy'), h('button', { cls: 'primary', on: { click: () => { wrap.remove(); S.exam.questions.splice(i, 1); S.events.push('deleted'); render(); } } }, 'Xóa'))));
+    document.body.append(wrap);
+  },
+  question(index) {
+    const old = index == null ? null : S.exam.questions[index];
+    const wrap = h('div', { cls: 'backdrop' });
+    const err = h('p', { cls: 'error', role: 'alert' });
+    const type = h('select', { id: 'q-type' }, [['mc', 'Trắc nghiệm'], ['tf', 'Đúng/Sai'], ['essay', 'Tự luận']].map(([v, t]) => h('option', { value: v }, t)));
+    const stem = h('textarea', { id: 'q-stem' });
+    const points = h('input', { id: 'q-points', type: 'number', step: '0.25', min: '0', value: '1' });
+    const body = h('div');
+    let parts = {};
+    function drawBody() {
+      body.replaceChildren(); parts = {};
+      if (type.value === 'mc') {
+        parts.opts = [0, 1, 2, 3].map(k => h('input', { id: 'q-o' + k, type: 'text' }));
+        parts.radios = [0, 1, 2, 3].map(k => h('input', { type: 'radio', name: 'q-correct', value: k }));
+        body.append(h('fieldset', { cls: 'opts' }, h('legend', {}, 'Các đáp án'), [0, 1, 2, 3].map(k => h('div', { cls: 'opt' }, h('label', { for: 'q-o' + k }, 'Đáp án ' + LETTERS[k]), parts.opts[k], h('label', {}, parts.radios[k], ' Đúng')))));
+      } else if (type.value === 'tf') {
+        parts.tf = [true, false].map(v => h('input', { type: 'radio', name: 'q-tf', value: String(v) }));
+        body.append(h('fieldset', {}, h('legend', {}, 'Đáp án đúng'), h('label', {}, parts.tf[0], ' Đúng'), h('label', {}, parts.tf[1], ' Sai')));
+      } else {
+        parts.guide = h('textarea', { id: 'q-guide' });
+        body.append(h('label', { for: 'q-guide' }, 'Gợi ý chấm'), parts.guide);
+      }
+    }
+    type.addEventListener('change', drawBody);
+    drawBody();
+    if (old) {
+      type.value = old.type; drawBody(); stem.value = old.stem; points.value = old.points;
+      if (old.type === 'mc') { old.options.forEach((o, k) => parts.opts[k].value = o); if (old.correct != null) parts.radios[old.correct].checked = true; }
+      if (old.type === 'tf') parts.tf[old.correct ? 0 : 1].checked = true;
+      if (old.type === 'essay') parts.guide.value = old.guide || '';
+    }
+    const save = h('button', { cls: 'primary', on: { click: async () => {
+      err.textContent = '';
+      const q = { type: type.value, stem: stem.value.trim(), points: parseFloat(points.value) };
+      if (!q.stem) return err.textContent = 'Vui lòng nhập nội dung câu hỏi.';
+      if (!(q.points > 0)) return err.textContent = 'Điểm phải lớn hơn 0.';
+      if (q.type === 'mc') {
+        q.options = parts.opts.map(o => o.value.trim());
+        if (q.options.some(o => !o)) return err.textContent = 'Vui lòng nhập đủ 4 đáp án.';
+        q.correct = parts.radios.findIndex(r => r.checked);
+        if (q.correct < 0) return err.textContent = 'Vui lòng chọn đáp án đúng.';
+      } else if (q.type === 'tf') {
+        if (!parts.tf.some(r => r.checked)) return err.textContent = 'Vui lòng chọn đáp án đúng.';
+        q.correct = parts.tf[0].checked;
+      } else q.guide = parts.guide.value.trim();
+      save.disabled = true; save.textContent = 'Đang lưu...';
+      const ok = await saveCall();
+      save.disabled = false; save.textContent = 'Lưu câu hỏi';
+      if (!ok) return err.textContent = 'Lỗi kết nối. Vui lòng thử lại.';
+      if (old) S.exam.questions[index] = q; else S.exam.questions.push(q);
+      wrap.remove(); render(); toast(old ? 'Đã cập nhật câu hỏi' : 'Đã lưu Câu ' + S.exam.questions.length);
+      afterSave(S.exam.questions.length);
+    } } }, 'Lưu câu hỏi');
+    wrap.append(h('div', { cls: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'm-title' }, h('h2', { id: 'm-title' }, old ? 'Sửa câu hỏi' : 'Thêm câu hỏi'),
+      h('label', { for: 'q-type' }, 'Loại câu hỏi'), type, h('label', { for: 'q-stem' }, 'Nội dung câu hỏi'), stem, body,
+      h('label', { for: 'q-points' }, 'Điểm'), points, err,
+      h('div', { cls: 'buttons' }, h('button', { on: { click: () => wrap.remove() } }, 'Hủy'), save)));
+    document.body.append(wrap);
+    stem.focus();
+  },
+  importer() {
+    const wrap = h('div', { cls: 'backdrop' });
+    const text = h('textarea', { id: 'imp-text', style: 'min-height:200px' });
+    const out = h('div');
+    let parsed = [];
+    const add = h('button', { cls: 'primary', disabled: true, on: { click: async () => {
+      add.disabled = true; await wait(400, 600);
+      S.exam.questions.push(...parsed); S.events.push('imported:' + parsed.length); wrap.remove(); render(); toast(`Đã thêm ${parsed.length} câu`);
+    } } }, 'Thêm vào đề');
+    const preview = h('button', { on: { click: async () => {
+      preview.disabled = true; await wait(500, 700); preview.disabled = false;
+      const r = parseImport(text.value); parsed = r.items;
+      out.replaceChildren(h('p', { role: 'status' }, `Nhận diện được ${parsed.length} câu.`), h('ul', { cls: 'warnings' }, r.warnings.map(w => h('li', {}, w))));
+      add.disabled = parsed.length === 0; add.textContent = parsed.length ? `Thêm ${parsed.length} câu vào đề` : 'Thêm vào đề';
+    } } }, 'Xem trước');
+    wrap.append(h('div', { cls: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Nhập từ văn bản' }, h('h2', {}, 'Nhập từ văn bản'),
+      h('p', { cls: 'hint' }, 'Mỗi câu bắt đầu bằng "Câu 1.", "Câu 2."...\nMỗi đáp án nằm trên một dòng riêng: "A. ...", "B. ...".\nThêm dấu * ngay trước chữ cái của đáp án đúng, ví dụ "*C. Hà Nội".\nMuốn đổi điểm, ghi "(0,5đ)" ở cuối dòng câu hỏi. Mặc định mỗi câu 1 điểm.\nCâu Đúng/Sai và Tự luận chưa nhập được bằng cách này.'),
+      h('label', { for: 'imp-text' }, 'Nội dung'), text, out,
+      h('div', { cls: 'buttons' }, h('button', { on: { click: () => wrap.remove() } }, 'Hủy'), preview, add)));
+    document.body.append(wrap);
+  },
+  publish() {
+    const wrap = h('div', { cls: 'backdrop' });
+    const err = h('p', { cls: 'error', role: 'alert' });
+    const shuffle = h('input', { type: 'checkbox', id: 'p-shuffle' }), key = h('input', { type: 'checkbox', id: 'p-key' }), code = h('input', { type: 'text', id: 'p-code' });
+    const ok = h('button', { cls: 'primary', on: { click: async () => {
+      if (!S.exam.questions.length) return err.textContent = 'Đề chưa có câu hỏi nào.';
+      ok.disabled = true; await wait(400, 600);
+      Object.assign(S.exam, { published: true, shuffle: shuffle.checked, showKey: key.checked, code: code.value.trim() }); S.events.push('published');
+      wrap.remove(); render();
+    } } }, 'Xác nhận xuất bản');
+    wrap.append(h('div', { cls: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Xuất bản đề' }, h('h2', {}, 'Xuất bản đề'),
+      h('p', {}, 'Sau khi xuất bản, học sinh sẽ thấy đề. Không sửa được câu hỏi nữa.'),
+      h('label', { for: 'p-shuffle', style: 'font-weight:400' }, shuffle, ' Xáo trộn câu hỏi'), h('label', { for: 'p-key', style: 'font-weight:400' }, key, ' Cho xem đáp án sau khi nộp'),
+      h('label', { for: 'p-code' }, 'Mã truy cập (không bắt buộc)'), code, err,
+      h('div', { cls: 'buttons' }, h('button', { on: { click: () => wrap.remove() } }, 'Hủy'), ok)));
+    document.body.append(wrap);
+  },
+};
+// The import is deliberately imperfect, as on real sites: a stem keeps only its first line.
+function parseImport(raw) {
+  const items = [], warnings = [];
+  const blocks = raw.replace(/\r/g, '').split(/\n(?=Câu\s+\d+\s*[.:])/);
+  for (const block of blocks) {
+    const lines = block.split('\n').map(s => s.trim()).filter(Boolean);
+    const head = lines.length && /^Câu\s+(\d+)\s*[.:]\s*(.*)$/.exec(lines[0]);
+    if (!head) continue;
+    let stem = head[2], points = 1;
+    const pm = /\((\d+(?:,\d+)?)đ\)\s*$/.exec(stem);
+    if (pm) { points = parseFloat(pm[1].replace(',', '.')); stem = stem.slice(0, pm.index).trim(); }
+    const options = []; let correct = -1;
+    for (const line of lines.slice(1)) { const m = /^(\*?)([A-D])\.\s*(.+)$/.exec(line); if (m) { if (m[1]) correct = options.length; options.push(m[3].trim()); } }
+    if (options.length !== 4) { warnings.push(`Câu ${head[1]}: không đủ 4 đáp án, đã bỏ qua.`); continue; }
+    if (correct < 0) { warnings.push(`Câu ${head[1]}: chưa đánh dấu đáp án đúng, đã bỏ qua.`); continue; }
+    items.push({ type: 'mc', stem, options, correct, points });
+  }
+  return { items, warnings };
+}
+
+// ---------- variant B: no labels, clickable divs, inline cards, autosave ----------
+function dropdown(items, current, onPick) {
+  const cur = h('div', { cls: 'dd-cur' }, current);
+  const box = h('div', { cls: 'dd' }, cur);
+  cur.addEventListener('click', () => {
+    const open = $('.dd-list', box); if (open) return open.remove();
+    box.append(h('div', { cls: 'dd-list' }, items.map(it => h('div', { cls: 'dd-item', on: { click: () => { cur.textContent = it; $('.dd-list', box).remove(); onPick(it); } } }, it))));
+  });
+  return box;
+}
+const PTS = ['0,25 đ', '0,5 đ', '1 đ', '1,5 đ', '2 đ'];
+const B = {
+  out() { app.append(h('div', { style: 'font-size:20px;font-weight:700' }, 'Phiên đã kết thúc'), h('div', {}, 'Hãy đăng nhập lại.')); },
+  home() {
+    const panel = h('div');
+    app.append(h('div', { style: 'font-size:22px;font-weight:700' }, 'Kho bài kiểm tra'), h('div', { cls: 'bar' },
+      h('div', { cls: 'btn primary', on: { click: () => {
+        if (panel.firstChild) return;
+        const draft = { title: '', subject: '', minutes: '' };
+        const title = h('input', { type: 'text', placeholder: 'Tiêu đề bài kiểm tra', on: { input: e => draft.title = e.target.value } });
+        const mins = h('input', { type: 'text', placeholder: 'Số phút', style: 'width:110px', on: { input: e => draft.minutes = e.target.value } });
+        const msg = h('div', { cls: 'msg' });
+        panel.append(h('div', { cls: 'tile' }, h('div', { cls: 'row' }, title), h('div', { cls: 'row' }, dropdown(SUBJECTS, 'Chọn môn', v => draft.subject = v), mins), msg,
+          h('div', { cls: 'btn primary', on: { click: async ev => {
+            if (!draft.title.trim() || !draft.subject || !(parseInt(draft.minutes, 10) > 0)) return msg.textContent = 'Cần đủ tiêu đề, môn và số phút.';
+            ev.target.textContent = 'Đang mở…'; await wait(350, 500);
+            S.exam = { title: draft.title.trim(), subject: draft.subject, minutes: parseInt(draft.minutes, 10), grade: '', questions: [], published: false, shuffle: false, showKey: false, code: '' };
+            S.screen = 'editor'; render();
+          } } }, 'Bắt đầu soạn')));
+      } } }, '＋ Bài kiểm tra')), panel,
+      h('div', { cls: 'tile' }, 'Ôn tập học kì – Lịch sử 9'), h('div', { cls: 'tile' }, '15 phút – Tiếng Anh 6'));
+  },
+  editor() {
+    const e = S.exam;
+    const list = h('div', { cls: 'cards' }, e.questions.map((q, i) => B.view(q, i)));
+    B.state = h('span', { cls: 'save-state' }, e.published ? 'Đã phát hành' : 'Đã lưu ✓');
+    app.append(h('div', { cls: 'bar' }, h('div', { style: 'font-size:20px;font-weight:700' }, e.title), h('span', { cls: 'meta' }, `${e.subject} • ${e.minutes}'`), B.state),
+      e.published ? h('div', { cls: 'banner' }, 'Bài kiểm tra đã phát hành.') : '', list,
+      h('div', { cls: 'bar' }, h('div', { cls: 'btn', on: { click: () => { if (!$('.card.editing')) list.append(B.edit(null)); } } }, '＋ Câu mới'),
+        h('div', { cls: 'btn primary', on: { click: () => B.finish() } }, 'Hoàn tất')));
+  },
+  view(q, i) {
+    return h('div', { cls: 'card' }, h('div', { cls: 'row' }, h('div', { cls: 'no' }, String(i + 1)), h('div', { cls: 'stem-v' }, q.stem), h('div', { cls: 'pts' }, fmtPts(q.points) + ' đ'),
+      h('span', { cls: 'ic', title: 'Chỉnh sửa', on: { click: ev => ev.target.closest('.card').replaceWith(B.edit(i)) } }, '✎'),
+      h('span', { cls: 'ic', title: 'Xóa', on: { click: () => { S.exam.questions.splice(i, 1); S.events.push('deleted'); render(); } } }, '🗑')),
+      q.type === 'mc' ? q.options.map((o, k) => h('div', { cls: 'choice-v' + (k === q.correct ? ' is-key' : '') }, LETTERS[k] + '. ' + o)) : null,
+      q.type === 'tf' ? h('div', { cls: 'choice-v is-key' }, q.correct ? 'Đúng' : 'Sai') : null,
+      q.type === 'essay' ? h('div', { cls: 'choice-v' }, 'Trả lời ngắn' + (q.guide ? ': ' + q.guide : '')) : null);
+  },
+  edit(index) {
+    const old = index == null ? null : S.exam.questions[index];
+    const d = old ? JSON.parse(JSON.stringify(old)) : { type: 'mc', stem: '', options: ['', ''], correct: -1, points: 1 };
+    const card = h('div', { cls: 'card editing' });
+    const msg = h('div', { cls: 'msg' });
+    const stem = h('div', { cls: 'stem', contenteditable: 'true', 'data-placeholder': 'Nhập câu hỏi…', on: { input: () => d.stem = stem.innerText } });
+    stem.textContent = d.stem;
+    const body = h('div');
+    const types = [['mc', 'Nhiều lựa chọn'], ['tf', 'Đúng – Sai'], ['essay', 'Trả lời ngắn']];
+    const tabs = h('div', { cls: 'tabs' }, types.map(([v, t]) => h('span', { cls: 'tab' + (d.type === v ? ' on' : ''), on: { click: () => {
+      d.type = v; if (v === 'mc' && !Array.isArray(d.options)) { d.options = ['', '']; d.correct = -1; } if (v === 'tf') d.correct = null;
+      [...tabs.children].forEach((c, k) => c.classList.toggle('on', types[k][0] === v)); draw();
+    } } }, t)));
+    function draw() {
+      body.replaceChildren();
+      if (d.type === 'mc') {
+        body.append(h('div', { cls: 'choices' }, d.options.map((o, k) => h('div', { cls: 'choice' },
+          h('span', { cls: 'mark' + (d.correct === k ? ' on' : ''), title: 'Đánh dấu là đáp án', on: { click: () => { d.correct = d.correct === k ? -1 : k; draw(); } } }),
+          h('input', { type: 'text', placeholder: 'Phương án ' + (k + 1), value: o, on: { input: ev => d.options[k] = ev.target.value } }),
+          h('span', { cls: 'rm', title: 'Xóa phương án', on: { click: () => { if (d.options.length > 2) { d.options.splice(k, 1); if (d.correct === k) d.correct = -1; else if (d.correct > k) d.correct--; draw(); } } } }, '×')))),
+          d.options.length < 6 ? h('a', { cls: 'add-choice', on: { click: () => { d.options.push(''); draw(); } } }, '＋ Thêm phương án') : null);
+      } else if (d.type === 'tf') {
+        body.append(h('div', { cls: 'choices' }, [true, false].map(v => h('div', { cls: 'choice' },
+          h('span', { cls: 'mark' + (d.correct === v ? ' on' : ''), title: 'Đánh dấu là đáp án', on: { click: () => { d.correct = v; draw(); } } }), h('span', {}, v ? 'Đúng' : 'Sai')))));
+      } else {
+        body.append(h('input', { type: 'text', placeholder: 'Đáp án mẫu (không bắt buộc)', value: d.guide || '', on: { input: ev => d.guide = ev.target.value } }));
+      }
+    }
+    draw();
+    const done = h('div', { cls: 'btn primary', on: { click: async () => {
+      msg.textContent = '';
+      const q = { type: d.type, stem: (d.stem || '').trim(), points: d.points };
+      if (!q.stem) return msg.textContent = 'Chưa có nội dung câu hỏi.';
+      if (q.type === 'mc') {
+        q.options = d.options.map(o => o.trim());
+        if (q.options.some(o => !o)) return msg.textContent = 'Có phương án còn trống.';
+        if (d.correct < 0) return msg.textContent = 'Chưa đánh dấu đáp án.';
+        q.correct = d.correct;
+      } else if (q.type === 'tf') { if (d.correct == null) return msg.textContent = 'Chưa đánh dấu đáp án.'; q.correct = d.correct; }
+      else q.guide = (d.guide || '').trim();
+      B.state.textContent = 'Đang lưu…'; card.style.opacity = .6;
+      const ok = await saveCall();
+      card.style.opacity = 1;
+      if (!ok) { B.state.textContent = 'Mất kết nối'; return msg.textContent = 'Không lưu được. Bấm Xong để thử lại.'; }
+      if (old) S.exam.questions[index] = q; else S.exam.questions.push(q);
+      render(); afterSave(S.exam.questions.length);
+    } } }, 'Xong');
+    card.append(tabs, stem, body, h('div', { cls: 'row' }, h('span', {}, 'Điểm'), dropdown(PTS, fmtPts(d.points) + ' đ', v => d.points = parseFloat(v.replace(',', '.')))), msg,
+      h('div', { cls: 'foot' }, done, h('div', { cls: 'btn ghost', on: { click: () => render() } }, 'Bỏ')));
+    return card;
+  },
+  finish() {
+    const wrap = h('div', { cls: 'overlay' });
+    const msg = h('div', { cls: 'msg' });
+    let shuffle = false;
+    const tog = h('span', { cls: 'mark', title: 'Trộn thứ tự câu', on: { click: () => { shuffle = !shuffle; tog.classList.toggle('on', shuffle); } } });
+    wrap.append(h('div', { cls: 'sheet' }, h('div', { style: 'font-weight:700;font-size:17px' }, 'Phát hành bài kiểm tra?'), h('div', {}, 'Học sinh sẽ nhìn thấy bài ngay. Không thể sửa câu hỏi sau khi phát hành.'),
+      h('div', { cls: 'row' }, tog, h('span', {}, 'Trộn thứ tự câu')), msg,
+      h('div', { cls: 'foot' }, h('div', { cls: 'btn ghost', on: { click: () => wrap.remove() } }, 'Để sau'), h('div', { cls: 'btn primary', on: { click: async () => {
+        if (!S.exam.questions.length) return msg.textContent = 'Chưa có câu hỏi nào.';
+        await wait(400, 600); Object.assign(S.exam, { published: true, shuffle }); S.events.push('published'); wrap.remove(); render();
+      } } }, 'Phát hành'))));
+    document.body.append(wrap);
+  },
+};
+
+// ---------- a scripted person who works in the same session (human=1) ----------
+window.__human = { plan: [], done: [] };
+if (HUMAN) setInterval(() => {
+  const e = S.exam; if (!e || e.published || modalOpen() || $('.card.editing')) return;
+  const step = window.__human.plan[0]; if (!step || e.questions.length < step.when) return;
+  window.__human.plan.shift();
+  if (step.do === 'delete') e.questions.splice(step.index, 1);
+  if (step.do === 'add') e.questions.push(step.q);
+  if (step.do === 'edit') Object.assign(e.questions[step.index], step.set);
+  window.__human.done.push(step.do); S.events.push('human:' + step.do); render();
+}, 60);
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+{
+ "title": "Kiểm tra 15 phút số 2",
+ "subject": "Toán",
+ "minutes": 15,
+ "questions": [
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 25 × 4 là bao nhiêu?",
+   "options": [
+    "90",
+    "110",
+    "96",
+    "100"
+   ],
+   "correct": 3,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 26 × 12 là bao nhiêu?",
+   "options": [
+    "322",
+    "338",
+    "312",
+    "300"
+   ],
+   "correct": 2,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 25 × 9 là bao nhiêu?",
+   "options": [
+    "216",
+    "215",
+    "235",
+    "225"
+   ],
+   "correct": 3,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Cho dãy số: 5, 15, 45, 135, ...\nSố tiếp theo của dãy là số nào?",
+   "options": [
+    "405",
+    "408",
+    "400",
+    "180"
+   ],
+   "correct": 0,
+   "points": 1
+  },
+  {
+   "type": "tf",
+   "stem": "Khẳng định sau đúng hay sai? Số 96 chia hết cho 3.",
+   "correct": true,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 57 × 11 là bao nhiêu?",
+   "options": [
+    "638",
+    "617",
+    "627",
+    "684"
+   ],
+   "correct": 2,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 49 × 3 là bao nhiêu?",
+   "options": [
+    "150",
+    "157",
+    "144",
+    "147"
+   ],
+   "correct": 3,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Cho dãy số: 4, 8, 16, 32, ...\nSố tiếp theo của dãy là số nào?",
+   "options": [
+    "60",
+    "48",
+    "64",
+    "66"
+   ],
+   "correct": 2,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 37 × 8 là bao nhiêu?",
+   "options": [
+    "296",
+    "288",
+    "286",
+    "306"
+   ],
+   "correct": 0,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 26 × 3 là bao nhiêu?",
+   "options": [
+    "75",
+    "104",
+    "78",
+    "88"
+   ],
+   "correct": 2,
+   "points": 0.5
+  },
+  {
+   "type": "mc",
+   "stem": "Kết quả của phép tính 47 × 12 là bao nhiêu?",
+   "options": [
+    "564",
+    "552",
+    "574",
+    "576"
+   ],
+   "correct": 0,
+   "points": 1
+  },
+  {
+   "type": "mc",
+   "stem": "Cho dãy số: 5, 10, 20, 40, ...\nSố tiếp theo của dãy là số nào?",
+   "options": [
+    "60",
+    "80",
+    "75",
+    "82"
+   ],
+   "correct": 1,
+   "points": 0.5
+  }
+ ]
+}
