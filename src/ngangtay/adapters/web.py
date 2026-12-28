@@ -505,9 +505,31 @@ class Page:
         if not self.browser.headless:
             self.call("Runtime.evaluate", expression=f"window.__pc && __pc.cursor({x}, {y})")
 
+    def reach(self, x: float, y: float) -> None:
+        """Bring the mouse there. A frame of another site is drawn by a process of its own. For a moment after the page
+        moved or covered it, the browser still sends the mouse to the frame that was there. So on a page with such a
+        frame, the mouse is moved until the page itself has felt it, for at most 2 seconds. Only then it is pressed."""
+        before = self.felt()
+        self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+        deadline = time.monotonic() + 2.0
+        while before["sealed"] and time.monotonic() < deadline:
+            for _ in range(4):
+                if self.felt()["sum"] != before["sum"]:
+                    return
+                self.browser.pump(0.005)
+            # The page is not told of a move that ends where the last one did.
+            self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x + 1, y=y)
+            self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+
+    def felt(self) -> dict[str, Any]:
+        try:
+            return self.evaluate("__pc.felt()")
+        except BrowserError:  # The page is on its way out, or was open before this session started.
+            return {"sum": -1, "sealed": False}
+
     def click(self, x: float, y: float, count: int = 1) -> None:
         self.show_cursor(x, y)
-        self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+        self.reach(x, y)
         self.acted = time.monotonic()
         for n in range(1, count + 1):
             self.call(

@@ -22,7 +22,7 @@ def test_a_frame_of_another_site_is_not_waited_for(page, web):  # noqa: F811
 
 @needs_browser
 def test_a_press_where_the_frame_was_a_moment_ago_reaches_the_button(page, web):  # noqa: F811
-    for _ in range(5):
+    for _ in range(10):
         page.goto(f"{web[0]}?says=Đã lưu xong.")
         result = go(Ordinary(page), {"click": {"css": "#open"}}, click("#ok", "ok"))
         assert result["ok"] and log(page) == ["ok"], result

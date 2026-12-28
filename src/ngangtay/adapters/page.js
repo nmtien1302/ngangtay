@@ -326,7 +326,7 @@
     const moving = f.ownerDocument.getAnimations().some(a => a.playState === 'running');
     return {
       status: 'ok', ref: refOf(el), x, y, box: [r.left, r.top, r.width, r.height].map(Math.round), hit, moving,
-      age: age(f), quiet: Math.round(still()), sealed: [...f.ownerDocument.querySelectorAll('iframe')].some(x => !innerDoc(x)),
+      age: age(f), quiet: Math.round(still()),
       disabled: !!(el.disabled || el.getAttribute('aria-disabled') === 'true'), role: role(el), name: name(el).slice(0, 80), tag: el.tagName,
       layer: layer ? refOf(layer) : null, over: hit || !top ? null : brief(top),
     };
@@ -827,6 +827,17 @@
   if (document.documentElement) watch(); else document.addEventListener('DOMContentLoaded', watch);
   const own = () => performance.now() - changed;
   const still = () => { let t = own(); for (const f of document.querySelectorAll('iframe')) { const d = innerDoc(f), w = d && d.defaultView; if (w && w.__pc) t = Math.min(t, w.__pc.still()); } return t; };
+  // How often has the mouse been felt here and in the frames that can be read? And is there a frame that can't be read?
+  let moves = 0;
+  window.addEventListener('mousemove', e => { if (e.isTrusted) moves += 1; }, true);
+  const felt = () => {
+    let sum = moves, sealed = false;
+    for (const f of document.querySelectorAll('iframe')) {
+      const d = innerDoc(f), w = d && d.defaultView;
+      if (!d) sealed = true; else if (w && w.__pc) { const inner = w.__pc.felt(); sum += inner.sum; sealed = sealed || inner.sealed; }
+    }
+    return { sum, sealed };
+  };
   // Has a timer of 120 ms (CALM), set after the last change here, run out? On a busy computer the timers of a page run late,
   // but in order: a script that draws the rest a shorter moment after that change has then had its turn.
   let timed = null, over = null;
@@ -837,5 +848,5 @@
     for (const f of document.querySelectorAll('iframe')) { const d = innerDoc(f), w = d && d.defaultView; if (w && w.__pc && !w.__pc.calm()) all = false; }
     return all;
   };
-  window.__pc = { cursor, still, calm, ageHere, element: byRef, fileBox, fileNames, keyPresses, about, tell, locate, focusAll, valueOf, choose, checked, test, read, paged, ticked, within, see, inspect, layer: () => { const l = topLayer(); return l ? layerInfo(l) : null; } };
+  window.__pc = { cursor, still, calm, felt, ageHere, element: byRef, fileBox, fileNames, keyPresses, about, tell, locate, focusAll, valueOf, choose, checked, test, read, paged, ticked, within, see, inspect, layer: () => { const l = topLayer(); return l ? layerInfo(l) : null; } };
 })();

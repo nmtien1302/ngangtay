@@ -278,19 +278,7 @@ class Engine(Gate, Steps, Conditions, Lists):
                     and last["quiet"] < self.CALM * 1000
                     and time.perf_counter() - began < 1.5
                 )
-                # A frame of another site is drawn by a process of its own. For a moment after the page moved it, a press on
-                # what is now in its old place still goes to the frame.
-                shifting = (
-                    last.get("sealed")
-                    and last["quiet"] < self.CALM * 1000
-                    and time.perf_counter() - began < 1.5
-                )
-                if (
-                    not asking
-                    and not raw
-                    and not shifting
-                    and (not last["moving"] or last["box"] == box)
-                ):
+                if not asking and not raw and (not last["moving"] or last["box"] == box):
                     return last
                 box = last["box"]
             elif status == "blocked":
