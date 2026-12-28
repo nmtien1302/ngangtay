@@ -48,6 +48,9 @@ def web_address(text: str) -> str:
     except ValueError:
         known = False
     # A browser reads "a.com\\@b.com" and "a%2ecom" in its own way: another origin than the one asked about.
+    # Brackets belong around the host only. Python 3.11.9 also lets them pass before an "@", where newer ones refuse.
+    if known and re.search(r"[\[\]]", parts.netloc):
+        known = re.fullmatch(r"(?:[^@\[\]]*@)?\[[0-9A-Fa-f:.]+\](?::\d*)?", parts.netloc)
     if not known or re.search(r"[\\\x00-\x1f]", address) or re.search(r"[%\s]", parts.netloc):
         raise ActionError("'open' needs a web address that starts with http:// or https://")
     return address

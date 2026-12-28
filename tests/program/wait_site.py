@@ -3,6 +3,8 @@
 It writes down every request, so a check can see what really reached the server and in which order.
 """
 
+import select
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -40,6 +42,15 @@ class Handler(BaseHTTPRequestHandler):
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
         self.answer("POST")
 
+    def left(self) -> bool:
+        """Has the browser hung up already? Writing alone doesn't tell on every system: macOS takes the bytes first."""
+        try:
+            return bool(
+                select.select([self.connection], [], [], 0)[0]
+            ) and not self.connection.recv(1, socket.MSG_PEEK)
+        except OSError:
+            return True
+
     def send(
         self,
         body: str = "",
@@ -48,6 +59,8 @@ class Handler(BaseHTTPRequestHandler):
         kind: str = "text/html; charset=utf-8",
     ) -> bool:
         data = body.encode("utf-8")
+        if self.left():
+            return False
         try:
             self.send_response(status)
             for key, value in (headers or {}).items():

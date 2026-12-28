@@ -326,7 +326,7 @@
     const moving = f.ownerDocument.getAnimations().some(a => a.playState === 'running');
     return {
       status: 'ok', ref: refOf(el), x, y, box: [r.left, r.top, r.width, r.height].map(Math.round), hit, moving,
-      age: age(f), quiet: Math.round(still()),
+      age: age(f), quiet: Math.round(still()), sealed: [...f.ownerDocument.querySelectorAll('iframe')].some(x => !innerDoc(x)),
       disabled: !!(el.disabled || el.getAttribute('aria-disabled') === 'true'), role: role(el), name: name(el).slice(0, 80), tag: el.tagName,
       layer: layer ? refOf(layer) : null, over: hit || !top ? null : brief(top),
     };

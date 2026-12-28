@@ -207,7 +207,11 @@ class Page:
         self.wish = ""
         self.acted = 0.0
         """When this session last did something to the page: a press of the mouse or a key, typed text, a file, a choice."""
+        self.pressed = 0.0
+        """When the last press had been handed to the page. On a busy computer that is well after `acted`."""
         self.requests: dict[str, float] = {}
+        self.framed: dict[str, str] = {}
+        """The request for the document of each frame that is loading: frame to request."""
         self.answered = 0.0
         """When the server last finished answering a question of the page."""
 
@@ -254,6 +258,7 @@ class Page:
             self.loading, self.asked = True, 0.0
         elif method == "Page.frameNavigated" and not params.get("frame", {}).get("parentId"):
             self.requests.clear()
+            self.framed.clear()
             frame = params["frame"]
             self.documents = [*self.documents[-19:], frame.get("loaderId", "")]
             self.shown += 1
@@ -263,9 +268,14 @@ class Page:
                 self.fresh = True
                 self.loads += 1
             self.loading, self.asked = False, 0.0
+        elif method in ("Page.frameStoppedLoading", "Page.frameDetached"):
+            # A frame that shows another site gets a session of its own, and the end of its document is told only there.
+            self.requests.pop(self.framed.pop(params.get("frameId"), None), None)
         elif method == "Network.requestWillBeSent":
             if params.get("type") not in self.QUIET_TYPES:
                 self.requests[params["requestId"]] = time.monotonic()
+                if params.get("type") == "Document" and params.get("frameId") != self.main:
+                    self.framed[params["frameId"]] = params["requestId"]
         elif method in ("Network.loadingFinished", "Network.loadingFailed"):
             asked = self.requests.pop(params.get("requestId"), None)
             if asked is not None:
@@ -342,7 +352,7 @@ class Page:
                 self.QUESTIONS, longest
             ):
                 pass
-            elif time.monotonic() - self.acted >= min(self.AFTER_PRESS, longest):
+            elif time.monotonic() - max(self.acted, self.pressed) >= min(self.AFTER_PRESS, longest):
                 return None
             self.browser.pump(0.005)
 
@@ -511,6 +521,7 @@ class Page:
                 button="left",
                 clickCount=n,
             )
+        self.pressed = time.monotonic()
         self.browser.pump()
 
     def move(self, x: float, y: float) -> None:
@@ -546,6 +557,7 @@ class Page:
             "Input.dispatchKeyEvent", type="keyDown" if typed else "rawKeyDown", **common, **typed
         )
         self.call("Input.dispatchKeyEvent", type="keyUp", **common)
+        self.pressed = time.monotonic()
         self.browser.pump()
 
 
